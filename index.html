@@ -1,1 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mon ménage</title>
 
+  <!-- Méta PWA & Mobile -->
+  <meta name="theme-color" content="#5F8575" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mon ménage" />
+  <meta name="description" content="Gérez le ménage de votre maison en douceur, pièce par pièce et par roulement." />
+
+  <!-- Favicon & Apple Touch Icon (SVG Data URI personnalisé) -->
+  <link id="favicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Police Google Fonts : Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            linen: '#F7F8F5',
+            sage: {
+              DEFAULT: '#5F8575',
+              light: '#EBF1EE',
+              dark: '#4A6B5D'
+            },
+            mist: {
+              DEFAULT: '#6B8EAD',
+              light: '#EEF3F7'
+            },
+            terracotta: {
+              DEFAULT: '#C97A63',
+              light: '#FAF0EC'
+            },
+            amberSoft: {
+              DEFAULT: '#D4A359',
+              light: '#FBF5EA'
+            },
+            slateText: '#334155'
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(51, 65, 85, 0.05), 0 1px 4px -1px rgba(51, 65, 85, 0.03)',
+            card: '0 2px 12px -2px rgba(51, 65, 85, 0.04)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Styles complémentaires pour un rendu très doux et fluide */
+    html, body {
+      background-color: #F7F8F5;
+      color: #334155;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Barres de défilement discrètes */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 999px; }
+
+    /* Animation douce d'apparition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+
+    /* Animation tiroir / modale */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal-in { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Sécurisation zone de navigation basse sur iOS */
+    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-light selection:text-sage-dark">
+
+  <!-- ===================== EN-TÊTE ===================== -->
+  <header class="sticky top-0 z-30 bg-linen/90 backdrop-blur-md border-b border-gray-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl shadow-sm overflow-hidden flex-shrink-0" id="header-logo">
+          <!-- SVG injecté automatiquement -->
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slateText leading-none">Mon ménage</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5 font-medium">Roulement & entretien serein</p>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop (masquée sur mobile) -->
+      <nav class="hidden md:flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-card" aria-label="Navigation principale">
+        <button data-nav="home" class="nav-btn-desktop px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+          Accueil
+        </button>
+        <button data-nav="tasks" class="nav-btn-desktop px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          Tâches & Retards
+          <span id="nav-badge-desktop" class="hidden ml-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-terracotta-light text-terracotta">0</span>
+        </button>
+        <button data-nav="settings" class="nav-btn-desktop px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          Paramètres
+        </button>
+      </nav>
+
+      <!-- Bouton rapide d'ajout d'une pièce (affiché sur l'accueil) -->
+      <button id="btn-new-room-top" class="inline-flex items-center gap-1.5 bg-sage hover:bg-sage-dark text-white text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition-all active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="hidden sm:inline">Nouvelle pièce</span>
+        <span class="sm:hidden">Ajouter</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== CONTENU PRINCIPAL ===================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 md:pb-12">
+    <!-- PAGE 1 : ACCUEIL (GRANDES FICHES / PIÈCES) -->
+    <section id="view-home" class="animate-fade-in space-y-6">
+      <!-- Bandeau résumé doux -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Carte Pièce en rotation / prioritaire -->
+        <div id="spotlight-card" class="lg:col-span-2 bg-white border border-gray-200/80 rounded-2xl p-5 shadow-soft flex flex-col justify-between gap-4 relative overflow-hidden">
+          <!-- Injecté dynamiquement -->
+        </div>
+
+        <!-- Compteurs rapides -->
+        <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+          <button id="quick-go-late" class="text-left bg-white hover:bg-terracotta-light/40 border border-gray-200/80 rounded-2xl p-4 shadow-soft transition-colors flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">En retard</p>
+              <p id="stat-late-count" class="text-2xl font-bold text-terracotta mt-0.5">0</p>
+              <p class="text-[11px] text-slate-400">tâche(s) à rattraper</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </button>
+
+          <button id="quick-go-week" class="text-left bg-white hover:bg-amberSoft-light/50 border border-gray-200/80 rounded-2xl p-4 shadow-soft transition-colors flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Cette semaine</p>
+              <p id="stat-week-count" class="text-2xl font-bold text-amberSoft mt-0.5">0</p>
+              <p class="text-[11px] text-slate-400">tâche(s) prévue(s)</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amberSoft-light text-amberSoft flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- En-tête de la grille des pièces -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div>
+          <h2 class="text-base font-bold text-slateText">Mes pièces & zones</h2>
+          <p class="text-xs text-slate-500">Cliquez sur une fiche pour voir et valider ses tâches.</p>
+        </div>
+        <!-- Filtre rapide par catégorie sur l'accueil -->
+        <div id="home-category-filters" class="flex flex-wrap items-center gap-1.5">
+          <!-- Injecté dynamiquement -->
+        </div>
+      </div>
+
+      <!-- Grille des grandes fiches -->
+      <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Injecté dynamiquement -->
+      </div>
+    </section>
+
+    <!-- PAGE 2 : TÂCHES & RETARDS (LE RADAR) -->
+    <section id="view-tasks" class="hidden animate-fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slateText">Radar des tâches & retards</h2>
+          <p class="text-xs text-slate-500">Toutes vos tâches triées par urgence pour savoir quoi faire en priorité.</p>
+        </div>
+        <div id="radar-summary-pill" class="text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-gray-200 text-slate-600 shadow-card self-start sm:self-auto">
+          <!-- Injecté dynamiquement -->
+        </div>
+      </div>
+
+      <!-- Barre de filtres -->
+      <div class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-soft space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            <input id="filter-search" type="text" placeholder="Rechercher une tâche..." class="w-full pl-9 pr-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+          </div>
+
+          <select id="filter-status" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage">
+            <option value="all">Tous les statuts</option>
+            <option value="late">En retard uniquement</option>
+            <option value="week">Cette semaine</option>
+            <option value="ok">À jour</option>
+          </select>
+
+          <select id="filter-room" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage">
+            <option value="all">Toutes les pièces</option>
+          </select>
+
+          <select id="filter-category" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage">
+            <option value="all">Toutes les étiquettes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Liste des tâches -->
+      <div id="radar-tasks-list" class="space-y-2.5">
+        <!-- Injecté dynamiquement -->
+      </div>
+    </section>
+
+    <!-- PAGE 3 : PARAMÈTRES & DONNÉES -->
+    <section id="view-settings" class="hidden animate-fade-in space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-slateText">Paramètres & données</h2>
+        <p class="text-xs text-slate-500">Personnalisez vos étiquettes, l'affichage des retards et sauvegardez vos données.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Gestion des étiquettes / catégories -->
+        <div class="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-soft space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slateText">Étiquettes & catégories</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Créez ou modifiez les catégories de vos pièces.</p>
+          </div>
+
+          <div id="categories-list" class="space-y-2">
+            <!-- Injecté dynamiquement -->
+          </div>
+
+          <!-- Formulaire ajout catégorie -->
+          <form id="form-add-category" class="pt-3 border-t border-gray-100 space-y-3">
+            <p class="text-xs font-semibold text-slate-600">Ajouter une étiquette</p>
+            <div class="flex items-center gap-2">
+              <input id="new-cat-name" type="text" required placeholder="Ex: Extérieur, Linge..." class="flex-1 px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+              <input id="new-cat-color" type="color" value="#5F8575" class="w-10 h-9 p-0.5 rounded-lg border border-gray-200 bg-white cursor-pointer" title="Choisir une couleur" />
+              <button type="submit" class="px-3.5 py-2 bg-sage hover:bg-sage-dark text-white text-sm font-medium rounded-xl transition-colors">Ajouter</button>
+            </div>
+            <!-- Palette de tons doux rapides -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] text-slate-400 mr-1">Tons doux :</span>
+              <button type="button" data-color="#5F8575" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#5F8575" title="Vert sauge"></button>
+              <button type="button" data-color="#6B8EAD" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#6B8EAD" title="Bleu brume"></button>
+              <button type="button" data-color="#8B7E9E" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#8B7E9E" title="Lavande grise"></button>
+              <button type="button" data-color="#D4A359" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#D4A359" title="Ambre doux"></button>
+              <button type="button" data-color="#C97A63" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#C97A63" title="Terre cuite"></button>
+              <button type="button" data-color="#7B9E89" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#7B9E89" title="Eucalyptus"></button>
+              <button type="button" data-color="#9A8C7D" class="preset-color w-5 h-5 rounded-full border border-white shadow-sm ring-1 ring-gray-200" style="background:#9A8C7D" title="Lin taupe"></button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Colonne droite : Préférences + Import/Export -->
+        <div class="space-y-5">
+          <!-- Préférences d'affichage -->
+          <div class="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-soft space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slateText">Préférences d'affichage</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Choisissez comment les retards sont exprimés.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <label class="cursor-pointer border border-gray-200 rounded-xl p-3 flex items-start gap-2.5 hover:bg-linen/60 transition-colors" id="pref-weeks-label">
+                <input type="radio" name="displayUnit" value="weeks" class="mt-0.5 accent-sage" />
+                <div>
+                  <p class="text-sm font-semibold text-slateText">En semaines</p>
+                  <p class="text-[11px] text-slate-500">Ex: « Retard : 2 sem. » (recommandé)</p>
+                </div>
+              </label>
+              <label class="cursor-pointer border border-gray-200 rounded-xl p-3 flex items-start gap-2.5 hover:bg-linen/60 transition-colors" id="pref-days-label">
+                <input type="radio" name="displayUnit" value="days" class="mt-0.5 accent-sage" />
+                <div>
+                  <p class="text-sm font-semibold text-slateText">En jours</p>
+                  <p class="text-[11px] text-slate-500">Ex: « Retard : 14 j »</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Import / Export JSON -->
+          <div class="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-soft space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slateText">Sauvegarde & transfert (JSON)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Vos données sont stockées localement sur cet appareil. Pensez à exporter de temps en temps.</p>
+            </div>
+
+            <button id="btn-export-json" class="w-full py-2.5 px-4 bg-sage hover:bg-sage-dark text-white text-sm font-medium rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+              Exporter les données (.json)
+            </button>
+
+            <div class="pt-3 border-t border-gray-100 space-y-2.5">
+              <p class="text-xs font-semibold text-slate-600">Importer une sauvegarde JSON</p>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="importMode" value="replace" checked class="accent-sage" />
+                  Remplacer tout
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="importMode" value="merge" class="accent-sage" />
+                  Fusionner avec l'existant
+                </label>
+              </div>
+              <label class="block w-full py-2.5 px-4 bg-linen hover:bg-gray-100 border border-dashed border-gray-300 text-slate-700 text-sm font-medium rounded-xl transition-colors cursor-pointer text-center">
+                <span class="inline-flex items-center gap-2">
+                  <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
+                  Choisir un fichier .json
+                </span>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400">Remettre les pièces d'exemple :</span>
+              <button id="btn-reset-demo" class="text-xs font-medium text-terracotta hover:underline px-2 py-1">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== NAVIGATION BASSE MOBILE ===================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 pb-safe px-2 pt-2 shadow-[0_-4px_20px_-2px_rgba(0,0,0,0.04)]" aria-label="Navigation mobile">
+    <div class="grid grid-cols-3 gap-1">
+      <button data-nav="home" class="nav-btn-mobile flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        Accueil
+      </button>
+      <button data-nav="tasks" class="nav-btn-mobile relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-medium transition-colors">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span id="nav-badge-mobile" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 text-[10px] font-bold rounded-full bg-terracotta text-white flex items-center justify-center">0</span>
+        </div>
+        Tâches
+      </button>
+      <button data-nav="settings" class="nav-btn-mobile flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        Paramètres
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== MODALE : DÉTAIL D'UNE PIÈCE ===================== -->
+  <div id="modal-room-detail" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/35 backdrop-blur-xs">
+    <div class="animate-modal-in bg-linen w-full sm:max-w-2xl max-h-[92vh] sm:rounded-3xl rounded-t-3xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
+      <!-- En-tête modale -->
+      <div id="room-detail-header" class="bg-white px-5 py-4 border-b border-gray-200 flex items-start justify-between gap-3">
+        <!-- Injecté dynamiquement -->
+      </div>
+
+      <!-- Corps défilable -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Actions globales de la pièce -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-room-validate-all" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-sage hover:bg-sage-dark text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Tout valider (Aujourd'hui)
+          </button>
+          <button id="btn-room-snooze-all" class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl transition-colors">
+            +1 sem. (Reporter)
+          </button>
+          <button id="btn-room-pin" class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-amberSoft-light/60 border border-gray-200 text-slate-700 text-xs font-medium px-3 py-2 rounded-xl transition-colors">
+            <!-- Texte dynamique -->
+          </button>
+          <button id="btn-room-edit" class="inline-flex items-center justify-center gap-1 bg-white hover:bg-gray-50 border border-gray-200 text-slate-600 text-xs font-medium px-2.5 py-2 rounded-xl transition-colors" title="Modifier la pièce">
+            Modifier
+          </button>
+          <button id="btn-room-delete" class="inline-flex items-center justify-center gap-1 bg-white hover:bg-terracotta-light border border-gray-200 text-terracotta text-xs font-medium px-2.5 py-2 rounded-xl transition-colors" title="Supprimer la pièce">
+            Supprimer
+          </button>
+        </div>
+
+        <!-- Note éventuelle -->
+        <div id="room-detail-note" class="hidden text-xs text-slate-600 bg-white/80 border border-gray-200/70 rounded-xl px-3.5 py-2.5 italic"></div>
+
+        <!-- Liste des tâches -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Tâches de cette pièce</h4>
+            <span id="room-detail-progress" class="text-xs font-medium text-sage"></span>
+          </div>
+          <div id="room-detail-tasks" class="space-y-2">
+            <!-- Injecté dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Formulaire rapide : Ajouter une tâche -->
+        <form id="form-add-task" class="bg-white border border-gray-200/80 rounded-2xl p-4 space-y-3 shadow-card">
+          <p class="text-xs font-bold text-slateText">+ Ajouter une tâche</p>
+          <input id="new-task-name" type="text" required placeholder="Ex: Laver les plinthes, Détartrer..." class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="new-task-recurrence-mode" class="px-3 py-2 text-xs bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage">
+              <option value="inherit">Hériter du cycle de la pièce</option>
+              <option value="custom">Récurrence personnalisée</option>
+            </select>
+            <div id="new-task-custom-weeks-wrap" class="hidden flex items-center gap-1.5">
+              <input id="new-task-weeks" type="number" min="1" max="52" value="4" class="w-full px-3 py-2 text-xs bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+              <span class="text-xs text-slate-500 whitespace-nowrap">sem.</span>
+            </div>
+            <input id="new-task-last-done" type="date" title="Dernière date effectuée (optionnel)" class="px-3 py-2 text-xs bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 bg-sage hover:bg-sage-dark text-white text-xs font-semibold rounded-xl transition-colors">Ajouter la tâche</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALE : CRÉER / MODIFIER UNE PIÈCE ===================== -->
+  <div id="modal-room-form" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-xs">
+    <form id="form-room" class="animate-modal-in bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-room-form-title" class="text-base font-bold text-slateText">Nouvelle pièce</h3>
+        <button type="button" class="close-room-form p-1.5 rounded-lg text-slate-400 hover:bg-gray-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="room-form-id" />
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-600">Nom de la pièce / fiche</label>
+        <input id="room-form-name" type="text" required placeholder="Ex: Salon, Buanderie, Bureau..." class="w-full px-3.5 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Étiquette / Catégorie</label>
+          <select id="room-form-category" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage"></select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Cycle par défaut (sem.)</label>
+          <input id="room-form-weeks" type="number" min="1" max="52" required value="4" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-600">Note (optionnelle)</label>
+        <textarea id="room-form-note" rows="2" placeholder="Ex: Penser au produit pour vitres sans traces..." class="w-full px-3.5 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage resize-none"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="close-room-form px-4 py-2 text-sm font-medium text-slate-600 hover:bg-gray-100 rounded-xl">Annuler</button>
+        <button type="submit" class="px-4 py-2 bg-sage hover:bg-sage-dark text-white text-sm font-semibold rounded-xl shadow-sm">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================== MODALE : ÉDITER UNE TÂCHE / DATE ===================== -->
+  <div id="modal-task-edit" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-xs">
+    <form id="form-task-edit" class="animate-modal-in bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slateText">Modifier la tâche</h3>
+        <button type="button" class="close-task-edit p-1.5 rounded-lg text-slate-400 hover:bg-gray-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="edit-task-room-id" />
+      <input type="hidden" id="edit-task-id" />
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-600">Nom de la tâche</label>
+        <input id="edit-task-name" type="text" required class="w-full px-3.5 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Récurrence</label>
+          <select id="edit-task-mode" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage">
+            <option value="inherit">Héritée de la pièce</option>
+            <option value="custom">Personnalisée</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Dernière fois</label>
+          <input id="edit-task-date" type="date" required class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+        </div>
+      </div>
+
+      <div id="edit-task-weeks-wrap" class="hidden space-y-1">
+        <label class="text-xs font-semibold text-slate-600">Fréquence (en semaines)</label>
+        <input id="edit-task-weeks" type="number" min="1" max="52" value="4" class="w-full px-3 py-2 text-sm bg-linen/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="close-task-edit px-4 py-2 text-sm font-medium text-slate-600 hover:bg-gray-100 rounded-xl">Annuler</button>
+        <button type="submit" class="px-4 py-2 bg-sage hover:bg-sage-dark text-white text-sm font-semibold rounded-xl shadow-sm">Mettre à jour</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================== MODALE : CONFIRMATION PERSONNALISÉE ===================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="animate-modal-in bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-gray-200 p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slateText">Confirmer</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirm-cancel" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-gray-100 rounded-xl">Annuler</button>
+        <button id="confirm-ok" class="px-4 py-2 text-xs font-semibold text-white bg-terracotta hover:opacity-90 rounded-xl">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST NOTIFICATIONS ===================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. ICÔNE PERSONNALISÉE & MANIFEST PWA (GÉNÉRÉS DYNAMIQUEMENT)
+     *************************************************************************/
+    const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" rx="30" fill="#5F8575"/>
+      <path d="M28 60L64 30l36 30v36a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V60z" fill="none" stroke="#F7F8F5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M52 104V76a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v28" fill="none" stroke="#F7F8F5" stroke-width="7" stroke-linecap="round"/>
+      <path d="M90 22l2.5 7.5L100 32l-7.5 2.5L90 42l-2.5-7.5L80 32l7.5-2.5L90 22z" fill="#E9D8A6"/>
+      <circle cx="42" cy="40" r="3" fill="#E9D8A6"/>
+    </svg>`;
+
+    const APP_ICON_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+
+    function initPWA() {
+      // Injection du logo dans l'en-tête
+      document.getElementById('header-logo').innerHTML = APP_ICON_SVG;
+      // Favicon et Apple Touch Icon
+      document.getElementById('favicon').href = APP_ICON_URI;
+      document.getElementById('apple-touch-icon').href = APP_ICON_URI;
+
+      // Manifest Web généré dynamiquement en Blob URL pour Chrome
+      const manifest = {
+        name: 'Mon ménage',
+        short_name: 'Mon ménage',
+        description: 'Application douce pour gérer le ménage par pièces et roulement.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#F7F8F5',
+        theme_color: '#5F8575',
+        icons: [
+          { src: APP_ICON_URI, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: APP_ICON_URI, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    }
+
+    /*************************************************************************
+     * 2. GESTION DES DONNÉES & DONNÉES D'EXEMPLE (localStorage)
+     *************************************************************************/
+    const STORAGE_KEY = 'mon_menage_data_v1';
+
+    // Utilitaire pour créer une date YYYY-MM-DD décalée de N jours par rapport à aujourd'hui
+    function dateOffsetDays(daysAgo) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function todayISO() {
+      return dateOffsetDays(0);
+    }
+
+    function generateId(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function createSeedData() {
+      return {
+        settings: {
+          displayUnit: 'weeks', // 'weeks' ou 'days'
+          pinnedRoomId: null
+        },
+        categories: [
+          { id: 'cat_vie', name: 'Pièces de vie', color: '#5F8575' },
+          { id: 'cat_eau', name: 'Pièces d\'eau', color: '#6B8EAD' },
+          { id: 'cat_nuit', name: 'Espaces nuit', color: '#8B7E9E' },
+          { id: 'cat_saison', name: 'Saisonnier', color: '#D4A359' }
+        ],
+        rooms: [
+          {
+            id: 'room_salon',
+            name: 'Salon',
+            categoryId: 'cat_vie',
+            defaultWeeks: 4,
+            note: 'Penser au chiffon microfibre pour les contours PVC et les vitres.',
+            tasks: [
+              { id: 't_s1', name: 'Laver le sol', customWeeks: 2, lastDone: dateOffsetDays(21) }, // Retard 1 sem.
+              { id: 't_s2', name: 'Faire les poussières', customWeeks: 1, lastDone: dateOffsetDays(4) }, // À jour
+              { id: 't_s3', name: 'Faire les vitres', customWeeks: null, lastDone: dateOffsetDays(44) }, // Hérite 4 sem -> retard 2 sem.
+              { id: 't_s4', name: 'Contours PVC des vitres', customWeeks: 8, lastDone: dateOffsetDays(35) }, // À jour
+              { id: 't_s5', name: 'Plafonds et toiles d\'araignées', customWeeks: 12, lastDone: dateOffsetDays(60) }, // À jour
+              { id: 't_s6', name: 'Plinthes', customWeeks: 6, lastDone: dateOffsetDays(38) } // Cette semaine
+            ]
+          },
+          {
+            id: 'room_cuisine',
+            name: 'Cuisine',
+            categoryId: 'cat_eau',
+            defaultWeeks: 2,
+            note: '',
+            tasks: [
+              { id: 't_c1', name: 'Plan de travail & crédence', customWeeks: 1, lastDone: dateOffsetDays(3) },
+              { id: 't_c2', name: 'Laver le sol', customWeeks: 1, lastDone: dateOffsetDays(14) }, // Retard 1 sem.
+              { id: 't_c3', name: 'Intérieur du frigo', customWeeks: 4, lastDone: dateOffsetDays(49) }, // Retard 3 sem.
+              { id: 't_c4', name: 'Four & micro-ondes', customWeeks: 4, lastDone: dateOffsetDays(20) },
+              { id: 't_c5', name: 'Façades de placards', customWeeks: 6, lastDone: dateOffsetDays(39) } // Cette semaine
+            ]
+          },
+          {
+            id: 'room_sdb',
+            name: 'Salle de bain',
+            categoryId: 'cat_eau',
+            defaultWeeks: 2,
+            note: 'Utiliser du vinaigre blanc tiède pour la paroi vitrée.',
+            tasks: [
+              { id: 't_b1', name: 'Lavabo & robinetterie', customWeeks: 1, lastDone: dateOffsetDays(2) },
+              { id: 't_b2', name: 'Douche & paroi vitrée', customWeeks: 2, lastDone: dateOffsetDays(12) }, // Cette semaine
+              { id: 't_b3', name: 'Miroir & meubles', customWeeks: 2, lastDone: dateOffsetDays(6) },
+              { id: 't_b4', name: 'Jointures & aération', customWeeks: 8, lastDone: dateOffsetDays(40) }
+            ]
+          },
+          {
+            id: 'room_chambre',
+            name: 'Chambre',
+            categoryId: 'cat_nuit',
+            defaultWeeks: 4,
+            note: '',
+            tasks: [
+              { id: 't_ch1', name: 'Changer les draps', customWeeks: 2, lastDone: dateOffsetDays(10) }, // Cette semaine
+              { id: 't_ch2', name: 'Passer sous le lit', customWeeks: 4, lastDone: dateOffsetDays(12) },
+              { id: 't_ch3', name: 'Vitres & contours PVC', customWeeks: 8, lastDone: dateOffsetDays(20) },
+              { id: 't_ch4', name: 'Poussières des meubles', customWeeks: 2, lastDone: dateOffsetDays(5) }
+            ]
+          }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let currentView = 'home';
+    let homeCategoryFilter = 'all';
+    let activeRoomId = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.categories)) {
+            parsed.settings = parsed.settings || { displayUnit: 'weeks', pinnedRoomId: null };
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Erreur lecture localStorage:', e);
+      }
+      const seed = createSeedData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('Impossible de sauvegarder localement.', 'error');
+      }
+    }
+
+    /*************************************************************************
+     * 3. CALCULS DE RÉCURRENCE, RETARDS & STATUTS
+     *************************************************************************/
+    function getCategory(catId) {
+      return appData.categories.find(c => c.id === catId) || { id: '', name: 'Sans étiquette', color: '#94A3B8' };
+    }
+
+    function getTaskStatus(task, room) {
+      const weeks = task.customWeeks ? Number(task.customWeeks) : Number(room.defaultWeeks || 4);
+      const intervalDays = weeks * 7;
+      const last = task.lastDone ? new Date(task.lastDone + 'T12:00:00') : new Date(todayISO() + 'T12:00:00');
+      const now = new Date(todayISO() + 'T12:00:00');
+
+      const nextDue = new Date(last.getTime());
+      nextDue.setDate(nextDue.getDate() + intervalDays);
+
+      // Différence en jours : positif = en retard, négatif = encore du temps
+      const diffDays = Math.round((now - nextDue) / (1000 * 60 * 60 * 24));
+      const unit = appData.settings.displayUnit || 'weeks';
+
+      let state = 'ok'; // 'late' | 'week' | 'ok'
+      let label = '';
+      let badgeClass = '';
+
+      if (diffDays > 0) {
+        state = 'late';
+        const lateWeeks = Math.max(1, Math.ceil(diffDays / 7));
+        label = unit === 'weeks' ? `Retard : ${lateWeeks} sem.` : `Retard : ${diffDays} j`;
+        badgeClass = lateWeeks >= 2
+          ? 'bg-terracotta-light text-terracotta border-terracotta/20'
+          : 'bg-amberSoft-light text-amberSoft border-amberSoft/30';
+      } else if (diffDays >= -4) {
+        state = 'week';
+        label = 'Cette semaine';
+        badgeClass = 'bg-amberSoft-light text-amberSoft border-amberSoft/25';
+      } else {
+        state = 'ok';
+        const remainingDays = Math.abs(diffDays);
+        const remainingWeeks = Math.max(1, Math.floor(remainingDays / 7));
+        label = unit === 'weeks' ? `OK (${remainingWeeks} sem.)` : `OK (${remainingDays} j)`;
+        badgeClass = 'bg-sage-light text-sage-dark border-sage/15';
+      }
+
+      return {
+        state,
+        diffDays,
+        weeks,
+        inherited: !task.customWeeks,
+        label,
+        badgeClass,
+        nextDueISO: nextDue.toISOString().slice(0, 10)
+      };
+    }
+
+    function getRoomStats(room) {
+      let lateCount = 0;
+      let weekCount = 0;
+      let okCount = 0;
+      let maxDiffDays = -9999;
+      let worstStatus = { state: 'ok', label: 'À jour', badgeClass: 'bg-sage-light text-sage-dark border-sage/15', diffDays: -999 };
+
+      room.tasks.forEach(t => {
+        const st = getTaskStatus(t, room);
+        if (st.state === 'late') lateCount++;
+        else if (st.state === 'week') weekCount++;
+        else okCount++;
+
+        if (st.diffDays > maxDiffDays) {
+          maxDiffDays = st.diffDays;
+          worstStatus = st;
+        }
+      });
+
+      const total = room.tasks.length;
+      const upToDate = okCount + weekCount;
+      const progressPct = total === 0 ? 100 : Math.round((okCount / total) * 100);
+
+      if (total === 0) {
+        worstStatus = { state: 'ok', label: 'Aucune tâche', badgeClass: 'bg-gray-100 text-slate-500 border-gray-200', diffDays: -999 };
+      }
+
+      return { lateCount, weekCount, okCount, upToDate, total, progressPct, worstStatus, maxDiffDays };
+    }
+
+    function formatDateFR(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function hexToRgba(hex, alpha = 0.12) {
+      const clean = (hex || '#5F8575').replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    /*************************************************************************
+     * 4. TOAST & CONFIRMATION PERSONNALISÉE (SANS alert/confirm)
+     *************************************************************************/
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-terracotta text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-sage-dark text-white';
+
+      el.className = `pointer-events-auto animate-fade-in px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 ${bg}`;
+      el.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2500);
+    }
+
+    let confirmCallback = null;
+    function askConfirm(title, message, onConfirm, okText = 'Confirmer') {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok').textContent = okText;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    document.getElementById('confirm-cancel').addEventListener('click', () => {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      confirmCallback = null;
+    });
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    /*************************************************************************
+     * 5. NAVIGATION ENTRE LES 3 PAGES
+     *************************************************************************/
+    function switchView(view) {
+      currentView = view;
+      ['home', 'tasks', 'settings'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-btn-desktop px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+          active ? 'bg-sage-light text-sage-dark' : 'text-slate-600 hover:bg-gray-100'
+        }`;
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-btn-mobile relative flex flex-col items-center gap-1 py-1.5 rounded-xl text-[11px] font-medium transition-colors ${
+          active ? 'text-sage-dark bg-sage-light/70' : 'text-slate-500'
+        }`;
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.nav));
+    });
+
+    /*************************************************************************
+     * 6. RENDU GLOBAL & PAGE 1 : ACCUEIL
+     *************************************************************************/
+    function renderAll() {
+      updateGlobalBadges();
+      if (currentView === 'home') renderHome();
+      if (currentView === 'tasks') renderTasksRadar();
+      if (currentView === 'settings') renderSettings();
+      if (activeRoomId && !document.getElementById('modal-room-detail').classList.contains('hidden')) {
+        renderRoomDetail(activeRoomId);
+      }
+    }
+
+    function updateGlobalBadges() {
+      let totalLate = 0;
+      let totalWeek = 0;
+      appData.rooms.forEach(room => {
+        const st = getRoomStats(room);
+        totalLate += st.lateCount;
+        totalWeek += st.weekCount;
+      });
+
+      document.getElementById('stat-late-count').textContent = totalLate;
+      document.getElementById('stat-week-count').textContent = totalWeek;
+
+      const dBadge = document.getElementById('nav-badge-desktop');
+      const mBadge = document.getElementById('nav-badge-mobile');
+      if (totalLate > 0) {
+        dBadge.textContent = totalLate;
+        mBadge.textContent = totalLate;
+        dBadge.classList.remove('hidden');
+        mBadge.classList.remove('hidden');
+      } else {
+        dBadge.classList.add('hidden');
+        mBadge.classList.add('hidden');
+      }
+    }
+
+    function renderHome() {
+      // 1. Carte Pièce en rotation / prioritaire
+      const spotlightEl = document.getElementById('spotlight-card');
+      let pinnedRoom = appData.rooms.find(r => r.id === appData.settings.pinnedRoomId);
+      let isManualPin = Boolean(pinnedRoom);
+
+      if (!pinnedRoom && appData.rooms.length > 0) {
+        pinnedRoom = [...appData.rooms].sort((a, b) => getRoomStats(b).maxDiffDays - getRoomStats(a).maxDiffDays)[0];
+      }
+
+      if (pinnedRoom) {
+        const stats = getRoomStats(pinnedRoom);
+        const cat = getCategory(pinnedRoom.categoryId);
+        spotlightEl.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sage-dark bg-sage-light px-2.5 py-1 rounded-full">
+                ${isManualPin ? '★ Pièce épinglée' : '↻ Pièce en rotation prioritaire'}
+              </span>
+              <h2 class="text-2xl font-bold text-slateText mt-2.5">${escapeHTML(pinnedRoom.name)}</h2>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full" style="background:${hexToRgba(cat.color, 0.14)}; color:${cat.color}">${escapeHTML(cat.name)}</span>
+                <span class="text-xs text-slate-500">Cycle : ${pinnedRoom.defaultWeeks} sem.</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full border ${stats.worstStatus.badgeClass}">${stats.worstStatus.label}</span>
+              </div>
+            </div>
+            <button onclick="openRoomDetail('${pinnedRoom.id}')" class="flex-shrink-0 px-3.5 py-2 bg-sage hover:bg-sage-dark text-white text-xs font-semibold rounded-xl shadow-sm transition-colors">
+              Ouvrir
+            </button>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full bg-sage rounded-full transition-all duration-500" style="width:${stats.progressPct}%"></div>
+            </div>
+            <span class="text-xs font-medium text-slate-500 whitespace-nowrap">${stats.okCount}/${stats.total} à jour</span>
+          </div>
+        `;
+      } else {
+        spotlightEl.innerHTML = `<p class="text-sm text-slate-500">Aucune pièce créée pour le moment. Cliquez sur « Nouvelle pièce » pour commencer.</p>`;
+      }
+
+      // 2. Filtres rapides par étiquette sur l'accueil
+      const catFilterWrap = document.getElementById('home-category-filters');
+      const cats = [{ id: 'all', name: 'Toutes', color: '#5F8575' }, ...appData.categories];
+      catFilterWrap.innerHTML = cats.map(c => {
+        const active = homeCategoryFilter === c.id;
+        return `<button data-home-cat="${c.id}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+          active ? 'bg-sage text-white border-sage' : 'bg-white text-slate-600 border-gray-200 hover:bg-gray-50'
+        }">${escapeHTML(c.name)}</button>`;
+      }).join('');
+      catFilterWrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          homeCategoryFilter = btn.dataset.homeCat;
+          renderHome();
+        });
+      });
+
+      // 3. Grille des grandes fiches (pièces)
+      const grid = document.getElementById('rooms-grid');
+      const filteredRooms = homeCategoryFilter === 'all'
+        ? appData.rooms
+        : appData.rooms.filter(r => r.categoryId === homeCategoryFilter);
+
+      if (filteredRooms.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-gray-300 rounded-2xl p-8 text-center text-sm text-slate-500">Aucune pièce dans cette catégorie.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredRooms.map(room => {
+        const stats = getRoomStats(room);
+        const cat = getCategory(room.categoryId);
+        const isPinned = appData.settings.pinnedRoomId === room.id;
+
+        return `
+          <article onclick="openRoomDetail('${room.id}')" class="group cursor-pointer bg-white hover:border-sage/50 border border-gray-200/80 rounded-2xl p-5 shadow-soft transition-all hover:-translate-y-0.5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:${hexToRgba(cat.color, 0.14)}; color:${cat.color}">
+                  ${escapeHTML(cat.name)}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${isPinned ? '<span class="text-amberSoft text-xs" title="Pièce épinglée">★</span>' : ''}
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${stats.worstStatus.badgeClass}">
+                    ${stats.worstStatus.label}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-base font-bold text-slateText group-hover:text-sage-dark transition-colors">${escapeHTML(room.name)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Cycle : ${room.defaultWeeks} sem. • ${stats.total} tâche${stats.total > 1 ? 's' : ''}</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between text-[11px] font-medium text-slate-500">
+                <span>${stats.okCount}/${stats.total} à jour</span>
+                <span class="text-sage-dark group-hover:underline">Voir les tâches →</span>
+              </div>
+              <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${stats.progressPct}%; background:${stats.lateCount > 0 ? '#C97A63' : '#5F8575'}"></div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 7. MODALE DÉTAIL D'UNE PIÈCE & ACTIONS TÂCHES
+     *************************************************************************/
+    function openRoomDetail(roomId) {
+      activeRoomId = roomId;
+      renderRoomDetail(roomId);
+      document.getElementById('modal-room-detail').classList.remove('hidden');
+    }
+
+    function closeRoomDetail() {
+      activeRoomId = null;
+      document.getElementById('modal-room-detail').classList.add('hidden');
+    }
+
+    document.getElementById('modal-room-detail').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-room-detail') closeRoomDetail();
+    });
+
+    function renderRoomDetail(roomId) {
+      const room = appData.rooms.find(r => r.id === roomId);
+      if (!room) return closeRoomDetail();
+
+      const stats = getRoomStats(room);
+      const cat = getCategory(room.categoryId);
+      const isPinned = appData.settings.pinnedRoomId === room.id;
+
+      document.getElementById('room-detail-header').innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-xl font-bold text-slateText">${escapeHTML(room.name)}</h3>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:${hexToRgba(cat.color, 0.14)}; color:${cat.color}">${escapeHTML(cat.name)}</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Cycle par défaut : <strong>${room.defaultWeeks} sem.</strong> • Statut : <span class="font-medium">${stats.worstStatus.label}</span></p>
+        </div>
+        <button onclick="closeRoomDetail()" class="p-1.5 rounded-xl text-slate-400 hover:bg-gray-100 transition-colors" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      `;
+
+      document.getElementById('btn-room-pin').innerHTML = isPinned ? '★ Épinglée' : '☆ Épingler';
+
+      const noteEl = document.getElementById('room-detail-note');
+      if (room.note && room.note.trim()) {
+        noteEl.textContent = room.note;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      document.getElementById('room-detail-progress').textContent = `${stats.okCount}/${stats.total} à jour`;
+
+      const tasksWrap = document.getElementById('room-detail-tasks');
+      if (room.tasks.length === 0) {
+        tasksWrap.innerHTML = `<p class="text-xs text-slate-500 bg-white border border-dashed border-gray-200 rounded-xl p-4 text-center">Aucune tâche dans cette pièce.</p>`;
+        return;
+      }
+
+      const sortedTasks = [...room.tasks].sort((a, b) => getTaskStatus(b, room).diffDays - getTaskStatus(a, room).diffDays);
+
+      tasksWrap.innerHTML = sortedTasks.map(task => {
+        const st = getTaskStatus(task, room);
+        return `
+          <div class="bg-white border border-gray-200/80 rounded-2xl p-3.5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-semibold text-slateText">${escapeHTML(task.name)}</p>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-slate-600">
+                  ${st.inherited ? 'Héritée • ' : ''}${st.weeks} sem.
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                <span>Fait le : ${formatDateFR(task.lastDone)}</span>
+                <span class="font-semibold px-2 py-0.5 rounded-full border ${st.badgeClass}">${st.label}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button onclick="markTaskDone('${room.id}', '${task.id}')" class="px-3 py-1.5 bg-sage hover:bg-sage-dark text-white text-xs font-semibold rounded-lg transition-colors">
+                Fait !
+              </button>
+              <button onclick="snoozeTask('${room.id}', '${task.id}')" class="px-2.5 py-1.5 bg-linen hover:bg-gray-200/70 text-slate-700 text-xs font-medium rounded-lg transition-colors" title="Reporter d'une semaine">
+                +1 sem.
+              </button>
+              <button onclick="openTaskEditModal('${room.id}', '${task.id}')" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-gray-100 rounded-lg transition-colors" title="Modifier / changer la date">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4l10.5-10.5a2.121 2.121 0 00-3-3L5 17v3z"/></svg>
+              </button>
+              <button onclick="deleteTask('${room.id}', '${task.id}')" class="p-1.5 text-slate-400 hover:text-terracotta hover:bg-terracotta-light rounded-lg transition-colors" title="Supprimer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markTaskDone(roomId, taskId) {
+      const room = appData.rooms.find(r => r.id === roomId);
+      const task = room?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.lastDone = todayISO();
+      saveData();
+      renderAll();
+      showToast(`« ${task.name} » validée !`);
+    }
+
+    function snoozeTask(roomId, taskId) {
+      const room = appData.rooms.find(r => r.id === roomId);
+      const task = room?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const d = new Date((task.lastDone || todayISO()) + 'T12:00:00');
+      d.setDate(d.getDate() + 7);
+      task.lastDone = d.toISOString().slice(0, 10);
+      saveData();
+      renderAll();
+      showToast(`« ${task.name} » reportée d'1 semaine.`, 'info');
+    }
+
+    function deleteTask(roomId, taskId) {
+      const room = appData.rooms.find(r => r.id === roomId);
+      const task = room?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      askConfirm('Supprimer la tâche', `Voulez-vous supprimer « ${task.name} » ?`, () => {
+        room.tasks = room.tasks.filter(t => t.id !== taskId);
+        saveData();
+        renderAll();
+        showToast('Tâche supprimée.');
+      }, 'Supprimer');
+    }
+
+    // Actions globales de la pièce
+    document.getElementById('btn-room-validate-all').addEventListener('click', () => {
+      const room = appData.rooms.find(r => r.id === activeRoomId);
+      if (!room) return;
+      const today = todayISO();
+      room.tasks.forEach(t => { t.lastDone = today; });
+      saveData();
+      renderAll();
+      showToast(`Toutes les tâches de « ${room.name} » sont à jour !`);
+    });
+
+    document.getElementById('btn-room-snooze-all').addEventListener('click', () => {
+      const room = appData.rooms.find(r => r.id === activeRoomId);
+      if (!room) return;
+      room.tasks.forEach(t => {
+        const d = new Date((t.lastDone || todayISO()) + 'T12:00:00');
+        d.setDate(d.getDate() + 7);
+        t.lastDone = d.toISOString().slice(0, 10);
+      });
+      saveData();
+      renderAll();
+      showToast(`« ${room.name} » reportée d'1 semaine.`, 'info');
+    });
+
+    document.getElementById('btn-room-pin').addEventListener('click', () => {
+      if (!activeRoomId) return;
+      if (appData.settings.pinnedRoomId === activeRoomId) {
+        appData.settings.pinnedRoomId = null;
+        showToast('Pièce désépinglée (rotation auto).', 'info');
+      } else {
+        appData.settings.pinnedRoomId = activeRoomId;
+        showToast('Épinglée en haut de l\'accueil !');
+      }
+      saveData();
+      renderAll();
+    });
+
+    document.getElementById('btn-room-edit').addEventListener('click', () => {
+      const room = appData.rooms.find(r => r.id === activeRoomId);
+      if (room) openRoomForm(room);
+    });
+
+    document.getElementById('btn-room-delete').addEventListener('click', () => {
+      const room = appData.rooms.find(r => r.id === activeRoomId);
+      if (!room) return;
+      askConfirm('Supprimer la pièce', `Supprimer « ${room.name} » et toutes ses tâches ?`, () => {
+        appData.rooms = appData.rooms.filter(r => r.id !== room.id);
+        if (appData.settings.pinnedRoomId === room.id) appData.settings.pinnedRoomId = null;
+        saveData();
+        closeRoomDetail();
+        renderAll();
+        showToast('Pièce supprimée.');
+      }, 'Supprimer');
+    });
+
+    // Formulaire rapide ajout de tâche
+    document.getElementById('new-task-recurrence-mode').addEventListener('change', (e) => {
+      document.getElementById('new-task-custom-weeks-wrap').classList.toggle('hidden', e.target.value !== 'custom');
+    });
+
+    document.getElementById('form-add-task').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const room = appData.rooms.find(r => r.id === activeRoomId);
+      if (!room) return;
+      const name = document.getElementById('new-task-name').value.trim();
+      const mode = document.getElementById('new-task-recurrence-mode').value;
+      const customWeeks = mode === 'custom' ? Math.max(1, parseInt(document.getElementById('new-task-weeks').value || '4', 10)) : null;
+      const lastDone = document.getElementById('new-task-last-done').value || todayISO();
+
+      room.tasks.push({ id: generateId('t'), name, customWeeks, lastDone });
+      saveData();
+      e.target.reset();
+      document.getElementById('new-task-custom-weeks-wrap').classList.add('hidden');
+      renderAll();
+      showToast('Tâche ajoutée !');
+    });
+
+    /*************************************************************************
+     * 8. MODALE CRÉER / MODIFIER UNE PIÈCE & ÉDITER UNE TÂCHE
+     *************************************************************************/
+    function openRoomForm(room = null) {
+      const catSelect = document.getElementById('room-form-category');
+      catSelect.innerHTML = appData.categories.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+
+      if (room) {
+        document.getElementById('modal-room-form-title').textContent = 'Modifier la pièce';
+        document.getElementById('room-form-id').value = room.id;
+        document.getElementById('room-form-name').value = room.name;
+        document.getElementById('room-form-category').value = room.categoryId;
+        document.getElementById('room-form-weeks').value = room.defaultWeeks;
+        document.getElementById('room-form-note').value = room.note || '';
+      } else {
+        document.getElementById('modal-room-form-title').textContent = 'Nouvelle pièce';
+        document.getElementById('room-form-id').value = '';
+        document.getElementById('room-form-name').value = '';
+        document.getElementById('room-form-weeks').value = 4;
+        document.getElementById('room-form-note').value = '';
+      }
+      document.getElementById('modal-room-form').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-new-room-top').addEventListener('click', () => openRoomForm());
+    document.querySelectorAll('.close-room-form').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById('modal-room-form').classList.add('hidden'));
+    });
+
+    document.getElementById('form-room').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('room-form-id').value;
+      const name = document.getElementById('room-form-name').value.trim();
+      const categoryId = document.getElementById('room-form-category').value;
+      const defaultWeeks = Math.max(1, parseInt(document.getElementById('room-form-weeks').value || '4', 10));
+      const note = document.getElementById('room-form-note').value.trim();
+
+      if (id) {
+        const room = appData.rooms.find(r => r.id === id);
+        if (room) Object.assign(room, { name, categoryId, defaultWeeks, note });
+        showToast('Pièce mise à jour.');
+      } else {
+        const newRoom = { id: generateId('room'), name, categoryId, defaultWeeks, note, tasks: [] };
+        appData.rooms.push(newRoom);
+        showToast(`Pièce « ${name} » créée !`);
+      }
+
+      saveData();
+      document.getElementById('modal-room-form').classList.add('hidden');
+      renderAll();
+    });
+
+    function openTaskEditModal(roomId, taskId) {
+      const room = appData.rooms.find(r => r.id === roomId);
+      const task = room?.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      document.getElementById('edit-task-room-id').value = roomId;
+      document.getElementById('edit-task-id').value = taskId;
+      document.getElementById('edit-task-name').value = task.name;
+      document.getElementById('edit-task-date').value = task.lastDone || todayISO();
+      const mode = task.customWeeks ? 'custom' : 'inherit';
+      document.getElementById('edit-task-mode').value = mode;
+      document.getElementById('edit-task-weeks').value = task.customWeeks || room.defaultWeeks || 4;
+      document.getElementById('edit-task-weeks-wrap').classList.toggle('hidden', mode !== 'custom');
+
+      document.getElementById('modal-task-edit').classList.remove('hidden');
+    }
+
+    document.getElementById('edit-task-mode').addEventListener('change', (e) => {
+      document.getElementById('edit-task-weeks-wrap').classList.toggle('hidden', e.target.value !== 'custom');
+    });
+    document.querySelectorAll('.close-task-edit').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById('modal-task-edit').classList.add('hidden'));
+    });
+
+    document.getElementById('form-task-edit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const room = appData.rooms.find(r => r.id === document.getElementById('edit-task-room-id').value);
+      const task = room?.tasks.find(t => t.id === document.getElementById('edit-task-id').value);
+      if (!task) return;
+
+      task.name = document.getElementById('edit-task-name').value.trim();
+      task.lastDone = document.getElementById('edit-task-date').value || todayISO();
+      const mode = document.getElementById('edit-task-mode').value;
+      task.customWeeks = mode === 'custom' ? Math.max(1, parseInt(document.getElementById('edit-task-weeks').value || '4', 10)) : null;
+
+      saveData();
+      document.getElementById('modal-task-edit').classList.add('hidden');
+      renderAll();
+      showToast('Tâche mise à jour.');
+    });
+
+    /*************************************************************************
+     * 9. PAGE 2 : TÂCHES & RETARDS (LE RADAR)
+     *************************************************************************/
+    function renderTasksRadar() {
+      // Alimentation des menus de filtres
+      const roomSel = document.getElementById('filter-room');
+      const prevRoom = roomSel.value;
+      roomSel.innerHTML = `<option value="all">Toutes les pièces</option>` +
+        appData.rooms.map(r => `<option value="${r.id}">${escapeHTML(r.name)}</option>`).join('');
+      if ([...roomSel.options].some(o => o.value === prevRoom)) roomSel.value = prevRoom;
+
+      const catSel = document.getElementById('filter-category');
+      const prevCat = catSel.value;
+      catSel.innerHTML = `<option value="all">Toutes les étiquettes</option>` +
+        appData.categories.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+      if ([...catSel.options].some(o => o.value === prevCat)) catSel.value = prevCat;
+
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status').value;
+      const roomFilter = roomSel.value;
+      const catFilter = catSel.value;
+
+      let items = [];
+      appData.rooms.forEach(room => {
+        const cat = getCategory(room.categoryId);
+        room.tasks.forEach(task => {
+          const st = getTaskStatus(task, room);
+          items.push({ room, cat, task, st });
+        });
+      });
+
+      // Tri par urgence (plus grand retard en premier)
+      items.sort((a, b) => b.st.diffDays - a.st.diffDays);
+
+      // Filtrage
+      items = items.filter(({ room, task, st }) => {
+        if (search && !task.name.toLowerCase().includes(search) && !room.name.toLowerCase().includes(search)) return false;
+        if (statusFilter !== 'all' && st.state !== statusFilter) return false;
+        if (roomFilter !== 'all' && room.id !== roomFilter) return false;
+        if (catFilter !== 'all' && room.categoryId !== catFilter) return false;
+        return true;
+      });
+
+      document.getElementById('radar-summary-pill').textContent = `${items.length} tâche${items.length > 1 ? 's' : ''} affichée${items.length > 1 ? 's' : ''}`;
+
+      const listEl = document.getElementById('radar-tasks-list');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="bg-white border border-dashed border-gray-300 rounded-2xl p-8 text-center text-sm text-slate-500">Aucune tâche ne correspond à vos filtres.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(({ room, cat, task, st }) => `
+        <div class="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-sage/40 transition-colors">
+          <div class="flex items-start gap-3 min-w-0">
+            <button onclick="markTaskDone('${room.id}', '${task.id}')" class="mt-0.5 w-6 h-6 rounded-lg border-2 border-sage/50 hover:bg-sage hover:border-sage text-transparent hover:text-white flex items-center justify-center transition-colors flex-shrink-0" title="Marquer comme fait aujourd'hui">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+            <div class="min-w-0 space-y-1">
+              <p class="text-sm font-semibold text-slateText">${escapeHTML(task.name)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <button onclick="openRoomDetail('${room.id}')" class="font-semibold text-slate-700 hover:text-sage-dark hover:underline">${escapeHTML(room.name)}</button>
+                <span class="px-2 py-0.5 rounded-full font-medium" style="background:${hexToRgba(cat.color, 0.14)}; color:${cat.color}">${escapeHTML(cat.name)}</span>
+                <span class="text-slate-400">• ${st.weeks} sem. • Fait le ${formatDateFR(task.lastDone)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 flex-shrink-0">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${st.badgeClass}">${st.label}</span>
+            <button onclick="snoozeTask('${room.id}', '${task.id}')" class="px-2.5 py-1 bg-linen hover:bg-gray-200/70 text-slate-600 text-xs font-medium rounded-lg transition-colors">+1 sem.</button>
+            <button onclick="markTaskDone('${room.id}', '${task.id}')" class="px-3 py-1 bg-sage hover:bg-sage-dark text-white text-xs font-semibold rounded-lg transition-colors">Fait !</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    ['filter-search', 'filter-status', 'filter-room', 'filter-category'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTasksRadar);
+      document.getElementById(id).addEventListener('change', renderTasksRadar);
+    });
+
+    document.getElementById('quick-go-late').addEventListener('click', () => {
+      document.getElementById('filter-status').value = 'late';
+      switchView('tasks');
+    });
+    document.getElementById('quick-go-week').addEventListener('click', () => {
+      document.getElementById('filter-status').value = 'week';
+      switchView('tasks');
+    });
+
+    /*************************************************************************
+     * 10. PAGE 3 : PARAMÈTRES, ÉTIQUETTES & IMPORT/EXPORT JSON
+     *************************************************************************/
+    function renderSettings() {
+      // Préférences d'affichage
+      const unit = appData.settings.displayUnit || 'weeks';
+      document.querySelectorAll('input[name="displayUnit"]').forEach(r => {
+        r.checked = r.value === unit;
+      });
+      document.getElementById('pref-weeks-label').classList.toggle('bg-sage-light/60', unit === 'weeks');
+      document.getElementById('pref-weeks-label').classList.toggle('border-sage', unit === 'weeks');
+      document.getElementById('pref-days-label').classList.toggle('bg-sage-light/60', unit === 'days');
+      document.getElementById('pref-days-label').classList.toggle('border-sage', unit === 'days');
+
+      // Liste des catégories
+      const list = document.getElementById('categories-list');
+      list.innerHTML = appData.categories.map(cat => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-linen/70 border border-gray-200/70">
+          <input type="color" value="${cat.color}" onchange="updateCategoryColor('${cat.id}', this.value)" class="w-8 h-8 p-0.5 rounded-lg border border-gray-200 bg-white cursor-pointer flex-shrink-0" title="Changer la couleur" />
+          <input type="text" value="${escapeHTML(cat.name)}" onchange="updateCategoryName('${cat.id}', this.value)" class="flex-1 bg-transparent text-sm font-medium text-slateText px-1.5 py-1 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-slate-400 hover:text-terracotta hover:bg-terracotta-light rounded-lg transition-colors" title="Supprimer l'étiquette">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('input[name="displayUnit"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        appData.settings.displayUnit = e.target.value;
+        saveData();
+        renderAll();
+        showToast('Préférence d\'affichage mise à jour.');
+      });
+    });
+
+    document.querySelectorAll('.preset-color').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('new-cat-color').value = btn.dataset.color;
+      });
+    });
+
+    document.getElementById('form-add-category').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-cat-name').value.trim();
+      const color = document.getElementById('new-cat-color').value;
+      if (!name) return;
+      appData.categories.push({ id: generateId('cat'), name, color });
+      saveData();
+      e.target.reset();
+      document.getElementById('new-cat-color').value = '#5F8575';
+      renderAll();
+      showToast(`Étiquette « ${name} » ajoutée.`);
+    });
+
+    function updateCategoryColor(catId, color) {
+      const cat = appData.categories.find(c => c.id === catId);
+      if (cat) {
+        cat.color = color;
+        saveData();
+        showToast('Couleur mise à jour.');
+      }
+    }
+
+    function updateCategoryName(catId, name) {
+      const cat = appData.categories.find(c => c.id === catId);
+      if (cat && name.trim()) {
+        cat.name = name.trim();
+        saveData();
+        showToast('Étiquette renommée.');
+      }
+    }
+
+    function deleteCategory(catId) {
+      if (appData.categories.length <= 1) {
+        return showToast('Il faut garder au moins une étiquette.', 'error');
+      }
+      const cat = appData.categories.find(c => c.id === catId);
+      if (!cat) return;
+      askConfirm('Supprimer l\'étiquette', `Supprimer « ${cat.name} » ? Les pièces associées passeront sur la première étiquette disponible.`, () => {
+        appData.categories = appData.categories.filter(c => c.id !== catId);
+        const fallbackId = appData.categories[0].id;
+        appData.rooms.forEach(r => { if (r.categoryId === catId) r.categoryId = fallbackId; });
+        saveData();
+        renderAll();
+        showToast('Étiquette supprimée.');
+      }, 'Supprimer');
+    }
+
+    // Export JSON
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const filename = `mon-menage-sauvegarde-${todayISO()}.json`;
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Données exportées avec succès !');
+    });
+
+    // Import JSON
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || !Array.isArray(imported.rooms) || !Array.isArray(imported.categories)) {
+            return showToast('Fichier JSON invalide.', 'error');
+          }
+
+          if (mode === 'replace') {
+            appData = {
+              settings: imported.settings || { displayUnit: 'weeks', pinnedRoomId: null },
+              categories: imported.categories,
+              rooms: imported.rooms
+            };
+          } else {
+            // Mode fusion
+            imported.categories.forEach(ic => {
+              if (!appData.categories.some(c => c.id === ic.id || c.name.toLowerCase() === ic.name.toLowerCase())) {
+                appData.categories.push(ic);
+              }
+            });
+            imported.rooms.forEach(ir => {
+              if (!appData.rooms.some(r => r.id === ir.id)) {
+                appData.rooms.push(ir);
+              }
+            });
+          }
+
+          saveData();
+          renderAll();
+          showToast(mode === 'replace' ? 'Sauvegarde restaurée !' : 'Données fusionnées avec succès !');
+        } catch (err) {
+          showToast('Erreur de lecture du fichier JSON.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Réinitialiser les données d'exemple
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      askConfirm('Réinitialiser', 'Remettre les pièces et tâches d\'exemple ? Cela remplacera vos données actuelles.', () => {
+        appData = createSeedData();
+        saveData();
+        renderAll();
+        showToast('Données d\'exemple restaurées.');
+      }, 'Réinitialiser');
+    });
+
+    /*************************************************************************
+     * 11. DÉMARRAGE
+     *************************************************************************/
+    initPWA();
+    switchView('home');
+  </script>
+</body>
+</html>
